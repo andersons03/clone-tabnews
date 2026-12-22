@@ -183,9 +183,40 @@ async function findOneByemail(email) {
   }
 }
 
+async function findOneById(user_id) {
+  const userFound = runSelectQuery(user_id);
+  return userFound;
+
+  async function runSelectQuery(user_id) {
+    const results = await database.query({
+      text: `
+        SELECT
+          *
+        FROM
+          users
+        WHERE
+          id = $1
+        LIMIT
+          1
+      ;`,
+      values: [user_id],
+    });
+
+    if (results.rowCount === 0) {
+      throw new NotFoundError({
+        message: "O id informado não foi encontrado no sistema.",
+        action: "Verifique se o id foi digitado corretamente.",
+      });
+    }
+
+    return results.rows[0];
+  }
+}
+
 const user = {
   create,
   update,
+  findOneById,
   findOneByUsername,
   findOneByemail,
 };
